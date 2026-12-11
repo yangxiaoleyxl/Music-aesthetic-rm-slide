@@ -1,0 +1,521 @@
+% !TeX program = xelatex
+\documentclass[11pt,aspectratio=169]{beamer}
+\usepackage{amsfonts,amsmath}
+\usetheme{sintef}
+\usepackage[fontset=fandol]{ctex}
+\usepackage{booktabs,array,tabularx}
+\usetikzlibrary{arrows.meta,positioning}
+\usefonttheme[onlymath]{serif}
+
+\setbeamersize{text margin left=0.65cm,text margin right=0.65cm}
+\setbeamerfont{title}{size=\LARGE,series=\bfseries}
+\setbeamerfont{subtitle}{size=\normalsize}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamerfont{framesubtitle}{size=\scriptsize}
+\setbeamerfont{block title}{size=\normalsize}
+\setbeamerfont{itemize/enumerate subbody}{size=\normalsize}
+\setbeamerfont{itemize/enumerate subsubbody}{size=\normalsize}
+\setbeamertemplate{blocks}[rounded][shadow=false]
+\AtBeginSection[]{}
+\renewcommand{\arraystretch}{1.3}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\sources}[1]{\vfill{\fontsize{7}{8.5}\selectfont\color{gray}#1\par}}
+\newcommand{\takeaway}[1]{\vspace{0.35em}\begin{block}{}#1\end{block}}
+\newcommand{\planlabel}{\textcolor{maincolor}{\small 研究计划}\par\vspace{0.4em}}
+\newcommand{\paperlink}[2]{\href{#1}{\textcolor{maincolor}{#2}}}
+
+\titlebackground*{assets/background}
+\title{评估音乐评测器}
+\subtitle{从受控审计到人评校准与版本选择}
+\author{汇报人}
+\date{2026年10月}
+
+\begin{document}
+\maketitle
+
+\section{研究问题与检验方法}
+
+\begin{frame}[t]{已有发现：评分反应与人评校准}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.48\textwidth}
+\begin{block}{审计：音量可以带动音乐性评分}
+SongEval 在本批 \textbf{16/16} 个片段上，随增益提高而持续加分。
+\end{block}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{colorblock}[black]{sinteflightgreen}{校准：基本音质排序得到改善}
+ODAQ 来源留出评估中，排序相关性由 \textbf{0.286 提高到 0.621}。
+\end{colorblock}
+\end{column}
+\end{columns}
+\vspace{0.6em}
+\begin{itemize}
+\item 审计回答：评测器根据什么加分，是否符合人的判断？
+\item 校准回答：用人工监督调整评分方式，能否减少误排序？
+\item 最终检验：评测器选出的版本，人是否也认为更好？
+\end{itemize}
+\sources{本项目：同源审计，2026-10-19；MED/ODAQ 来源留出校准，2026-10-24。$\rho$ 为排序相关性。}
+\end{frame}
+
+\begin{frame}[t]{同一首音乐的不同版本，应该选哪个？}
+\begin{block}{示意场景}
+一段音乐分别保留原版、提高音量、调整动态。旋律与节奏相同，制作条件不同。
+\end{block}
+\vspace{0.4em}
+\begin{tabularx}{\textwidth}{@{}p{0.15\textwidth}YY@{}}
+\toprule
+候选 & 发生的变化 & 需要判断什么 \\
+\midrule
+A：原版 & 保持原有制作 & 作为比较基准 \\
+B：调响 & 整体音量提高 & 加分是否来自音量？ \\
+C：限幅 & 动态与峰值发生变化 & 是否更自然、更受偏好？ \\
+\bottomrule
+\end{tabularx}
+\takeaway{\textbf{研究问题：}同一首音乐发生变化后，模型分数能否跟随人的相应判断？}
+\end{frame}
+
+\begin{frame}[t]{评估评测器，要检查三个层次}
+\begin{tabularx}{\textwidth}{@{}p{0.16\textwidth}YY@{}}
+\toprule
+层次 & 直白的问题 & 检验方式 \\
+\midrule
+评分 & 它给的分数接近人评吗？ & 相关性、数值误差 \\
+排序 & 同曲两个版本，它排对了吗？ & 配对偏好、误排序 \\
+选择 & 候选变多后，它选得更好吗？ & 固定候选池选优、人工比较 \\
+\bottomrule
+\end{tabularx}
+\vspace{0.8em}
+\begin{itemize}
+\item 总体相关性反映一批样本上的表现。
+\item 同曲比较检验细微变化；选优检验评分的实际用途。
+\end{itemize}
+\takeaway{从“分数是否准确”，推进到“是否能帮助人选对版本”。}
+\end{frame}
+
+\begin{frame}[t]{为什么评分成为目标后，更需要检验？}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.48\textwidth}
+\begin{block}{用于报告结果}
+评测器打分，研究者据此比较模型表现。
+\end{block}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{colorblock}[black]{sinteflightgreen}{用于选择与训练}
+系统保留高分结果，并向高分结果继续学习。
+\end{colorblock}
+\end{column}
+\end{columns}
+\vspace{0.7em}
+\begin{itemize}
+\item 如果提高音量就能加分，反复选优可能偏向更响的版本。
+\item 候选越多，最高分越容易提高；人的收益需要另行检验。
+\item 训练也可能放大评分偏好，需要独立的人工验证。
+\end{itemize}
+\takeaway{\textbf{关键问题：分数上涨时，音乐是否也在变好？}}
+\end{frame}
+
+\begin{frame}[t]{研究方法：控制变化，再对照人的判断}
+\centering
+\begin{tikzpicture}[node distance=0.35cm,>=Stealth,
+ card/.style={draw=maincolor,rounded corners,align=center,text width=2.65cm,minimum height=1.4cm,font=\small}]
+\node[card] (a) {制作同曲版本\\只改变已知因素};
+\node[card,right=of a] (b) {运行评测器\\记录分数变化};
+\node[card,right=of b] (c) {人工盲听\\记录偏好与分歧};
+\node[card,right=of c] (d) {比较选优结果\\检验实际收益};
+\draw[->,thick,maincolor] (a)--(b);
+\draw[->,thick,maincolor] (b)--(c);
+\draw[->,thick,maincolor] (c)--(d);
+\end{tikzpicture}
+\par\vspace{1em}
+\raggedright
+\begin{itemize}
+\item 审计：哪些变化带来加分？模型与人是否同向？
+\item 校准：用一部分来源的人评调整模型，在其他来源上检验。
+\item 应用：比较原评分与校准评分，谁更能选出好的版本。
+\end{itemize}
+\end{frame}
+
+\begin{frame}[t]{相关工作与本研究的位置}
+\small
+\begin{tabularx}{\textwidth}{@{}p{0.20\textwidth}YY@{}}
+\toprule
+已有工作 & 已覆盖的问题 & 本研究关注 \\
+\midrule
+SongEval、Audiobox、MuQ-Eval & 单段音乐的多维评分 & 同曲变化是否测得准 \\
+Genre Bias、Louder 等 & 流派与声学线索造成的评分偏移 & 受控变化与人工判断的对应 \\
+CMI-RM、TuneJury & 偏好预测、候选选优与校准 & 同曲版本排序及选择收益 \\
+\bottomrule
+\end{tabularx}
+\vspace{0.7em}
+\normalsize
+\textbf{研究切口：}把同曲变化、人工评价、评分校准与版本选择连起来。
+\sources{\paperlink{https://arxiv.org/abs/2607.13903}{Genre Bias, ISMIR 2026}\quad
+\paperlink{https://arxiv.org/abs/2609.36979}{Louder, Longer, Livelier, 2026}\quad
+\paperlink{https://arxiv.org/abs/2603.00610}{CMI-RewardBench, ICML 2026}\quad
+\paperlink{https://arxiv.org/abs/2606.17006}{TuneJury, 2026}}
+\end{frame}
+
+\section{评测器审计：已有结果}
+
+\begin{frame}[t]{审计设计：音乐内容不变，改变制作条件}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.48\textwidth}
+\begin{block}{第一轮：受控处理与选优}
+\begin{itemize}
+\item 8 个文本条件，16 个片段。
+\item 每段 30 秒，14 个版本。
+\item 纯增益、限幅和低通。
+\item 评测器从候选中选最高分。
+\end{itemize}
+\end{block}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{colorblock}[black]{sinteflightgreen}{第二轮：匹配综合响度}
+\begin{itemize}
+\item 40 对音频，40 个新来源。
+\item 频谱、动态、失真和空间处理。
+\item 两位专家各完成 40 题。
+\item 与 MuQ、TuneJury 排序比较。
+\end{itemize}
+\end{colorblock}
+\end{column}
+\end{columns}
+\takeaway{对照同一作品的版本，观察分数变化与人工偏好是否一致。}
+\sources{本项目：两轮人工听评与音乐评价器偏差分析，2026-10-19。}
+\end{frame}
+
+\begin{frame}[t]{自动评分：增益可以带动音乐性分数}
+\centering
+\includegraphics[width=0.80\textwidth]{figures/gain_response.png}
+\par
+\raggedright
+\begin{itemize}
+\item SongEval：+6 dB 平均加分 \textbf{0.077}，16/16 片段随增益严格递增。
+\item Audiobox：8 个片段升分、8 个降分，平均分上升。
+\item 统一评分输入的响度后，纯增益引起的分差几乎消失。
+\end{itemize}
+\sources{蓝线：原始输入评分；橙线：响度归一化后评分。纵轴为相对各自基准的平均分差，不同评测器的分值单位不同。}
+\end{frame}
+
+\begin{frame}[t]{选优：分数更高，人工收益需要另行检验}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.48\textwidth}
+\begin{block}{评测器选中了什么？}
+8 组选优中，SongEval 有 \textbf{7 组}选中 +6 dB 版；Audiobox 有 \textbf{5 组}选中 +6 dB 版。
+\par\vspace{0.5em}
+两个模型均未改变所选的基础作品，改变的是制作版本。
+\end{block}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{colorblock}[black]{sinteflightgreen}{人如何评价选中版？}
+选中版与基准版的 6 对比较，当前共 18 票：
+\par\vspace{0.5em}
+\centering
+\textbf{5 胜\quad 5 平\quad 8 负}
+\par\vspace{0.5em}
+\raggedright
+纯增益比较中，较响版也获得过人的偏好：17 胜、2 平、8 负。
+\end{colorblock}
+\end{column}
+\end{columns}
+\takeaway{本批选优出现评分与人评错配；响度敏感性需要结合人工判断解释。}
+\sources{选中版比较为去重后的并集：6 对、5 个文本条件、18 票；纯增益子集为 10 对、27 票。}
+\end{frame}
+
+\begin{frame}[t]{综合响度匹配后，仍出现版本排序错配}
+\begin{tabularx}{\textwidth}{@{}Ycc@{}}
+\toprule
+第二轮：40 对、80 票 & 符合人工明确票 & 一致率 \\
+\midrule
+MuQ-Eval / MI & 17/42 & 40.5\% \\
+TuneJury / reward & 23/42 & 54.8\% \\
+\bottomrule
+\end{tabularx}
+\vspace{0.7em}
+\begin{itemize}
+\item 80 票中有 38 票为平局；表中只统计 42 张明确偏好票。
+\item 两位专家在 40 题中的三分类判断有 15 题一致。
+\item 一道低通处理题中，两位专家均偏好原版，两个模型均选处理版。
+\end{itemize}
+\takeaway{需要同时分析模型判断、人工共识与人工分歧。}
+\sources{本项目第二轮。描述性 95\% 区间：MuQ 27.0\%--54.8\%；TuneJury 40.0\%--69.2\%。}
+\end{frame}
+
+\section{人评校准：已有结果}
+
+\begin{frame}[t]{校准：调整分数标尺，还是纠正排序？}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.48\textwidth}
+\begin{block}{标尺校准：换算分数单位}
+模型给 A 0.3 分、B 0.7 分。
+\par\vspace{0.5em}
+乘以 10 后，变成 A 3 分、B 7 分，先后顺序保持不变。
+\end{block}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{colorblock}[black]{sinteflightgreen}{排序校准：重新学习评分依据}
+用人工分数和版本偏好，重新学习音频特征的权重。
+\par\vspace{0.5em}
+原本排反的 A、B，有机会得到纠正。
+\end{colorblock}
+\end{column}
+\end{columns}
+\vspace{0.7em}
+\begin{itemize}
+\item 响度归一化处理输入；标尺校准处理分数单位。
+\item 特征层校准改变评分方式，在留出来源上检验排序。
+\end{itemize}
+\end{frame}
+
+\begin{frame}[t]{校准实验：保留音频表征，重学最后评分层}
+\begin{block}{模型与监督}
+冻结 MuQ 音频编码器及已有隐藏层，只训练最后评分层的 \textbf{257 个参数}。
+\par\vspace{0.3em}
+两种监督：\textbf{人工均分}教模型“给多少分”；\textbf{同源偏好}教模型“哪个更好”。
+\end{block}
+\vspace{0.3em}
+\begin{tabularx}{\textwidth}{@{}p{0.14\textwidth}Ycc@{}}
+\toprule
+数据集 & 人工评价目标 & 音频数 & 来源数 \\
+\midrule
+MED & 整体混音偏好 & 205 & 20 首歌 \\
+ODAQ & 基本音质 & 150 & 19 个来源族 \\
+\bottomrule
+\end{tabularx}
+\vspace{0.5em}
+\textbf{来源留出：}同一来源的所有版本放在同一折；模型用其他来源训练，再评价这一来源。
+\sources{外层 5 折评估，内层 3 折选参；MED 与 ODAQ 各训练一个评分头。F-joint 同时学习人工均分和软偏好。}
+\end{frame}
+
+\begin{frame}[t]{校准结果：基本音质排序得到改善}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.48\textwidth}
+\begin{colorblock}[black]{sinteflightgreen}{ODAQ：基本音质}
+\centering
+\Large $0.286\ \longrightarrow\ \mathbf{0.621}$
+\par\vspace{0.5em}
+\normalsize\raggedright
+原 MuQ MI $\rightarrow$ 特征层联合校准
+\par\vspace{0.4em}
+$\Delta\rho=0.335$\par
+97.5\% 区间：$[0.006,\,0.674]$
+\end{colorblock}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{block}{MED：混音偏好}
+\centering
+\Large $0.101\ \longrightarrow\ \mathbf{0.343}$
+\par\vspace{0.5em}
+\normalsize\raggedright
+原 MuQ MI $\rightarrow$ 特征层联合校准
+\par\vspace{0.4em}
+$\Delta\rho=0.242$\par
+97.5\% 区间：$[-0.054,\,0.530]$
+\end{block}
+\end{column}
+\end{columns}
+\takeaway{\textbf{ODAQ 达到预定内部改善标准；MED 有改善迹象，尚未达到该标准。}}
+\sources{本项目，2026-10-24。$\rho$ 为来源等权的组内 Spearman 相关性；全部结果来自外层留出预测。}
+\end{frame}
+
+\begin{frame}[t]{简单校准与已有强基线，同表比较}
+\small
+\begin{tabularx}{\textwidth}{@{}Ycc@{}}
+\toprule
+方法 & MED $\rho$ & ODAQ $\rho$ \\
+\midrule
+原 MuQ MI & 0.101 & 0.286 \\
+重组现有 MI/TA 分数（S-joint） & 0.093 & 0.205 \\
+音频特征＋人工均分（F-score） & 0.344 & 0.670 \\
+\textbf{音频特征＋均分与偏好（F-joint）} & \textbf{0.343} & \textbf{0.621} \\
+原 Audiobox 固定对照轴 & 0.472 & 0.582 \\
+\bottomrule
+\end{tabularx}
+\vspace{0.6em}
+\normalsize
+\begin{itemize}
+\item F-joint 是预先指定的主要方法；其他比较用于解释结果。
+\item MED 上，F-joint 的排序相关性低于 Audiobox。
+\item ODAQ 上，F-score 点估计更高，联合监督的优势仍需检验。
+\end{itemize}
+\sources{MED/ODAQ 来源留出校准报告。F 为冻结的 256 维隐藏特征；S 为原 MI/TA 两个分数。}
+\end{frame}
+
+\section{研究方向：测准变化，支持选择}
+
+\begin{frame}[t]{进一步研究：区分音乐内容与制作条件}
+\planlabel
+\begin{tabularx}{\textwidth}{@{}p{0.20\textwidth}YY@{}}
+\toprule
+同一首音乐 & 原制作条件 & 改变制作条件 \\
+\midrule
+原音乐内容 & A：原版 & B：只改变频谱平衡 \\
+改变音乐内容 & C：只改变局部节奏 & D：同时改变两者 \\
+\bottomrule
+\end{tabularx}
+\vspace{0.7em}
+\begin{itemize}
+\item 分别收集内容喜好（CE）和制作质量（PQ）的人评。
+\item 比较同曲版本中，模型与人的评分变化是否同向。
+\item 检验制作条件改变后，模型还能否排对内容版本。
+\end{itemize}
+\takeaway{测量目标：音乐改变了多少，人如何评价，模型是否测准。}
+\end{frame}
+
+\begin{frame}[t]{校准的实际价值：能否选出更好的版本？}
+\planlabel
+\begin{block}{固定候选池，让选择方法公平比较}
+每个新来源提供同一组候选，分别由随机选择、原评分器、校准评分器选出一个版本。
+\end{block}
+\vspace{0.7em}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.31\textwidth}
+\begin{block}{先看排序}
+同源版本间的判断，是否更符合人工偏好？
+\end{block}
+\end{column}
+\begin{column}{0.31\textwidth}
+\begin{colorblock}[black]{sinteflightgreen}{再看选择}
+选中版对原版、对随机版，人工胜率是否提高？
+\end{colorblock}
+\end{column}
+\begin{column}{0.31\textwidth}
+\begin{block}{最后看候选数}
+候选数增多时，模型分数与人的收益是否同步？
+\end{block}
+\end{column}
+\end{columns}
+\sources{采用未参与校准的来源；人工盲听保留平局与分歧。评价维度与校准目标保持一致。}
+\end{frame}
+
+\begin{frame}[t]{已完成工作与研究边界}
+\small
+\begin{tabularx}{\textwidth}{@{}p{0.14\textwidth}YY@{}}
+\toprule
+环节 & 已有证据 & 局限 \\
+\midrule
+审计 & 增益依赖、样本内选优错配；两轮共 132 条当前答案 & 每轮仅两位完整专家；评价轴与整体偏好有差别 \\
+校准 & ODAQ 排序的内部来源留出改善 & 20 首 MED／19 个 ODAQ 来源族；仍需独立确认 \\
+指标取舍 & MED 相关性提高 & MED 数值误差 MAE：0.114 $\rightarrow$ 0.134 \\
+输入表征 & 本轮立体声操作在单声道下混时丢失 & 调整评分层无法恢复已丢失的信息 \\
+\bottomrule
+\end{tabularx}
+\vspace{0.6em}
+\normalsize
+\textbf{当前定位：}检验和改善特定评价目标；版本选择收益进入下一阶段验证。
+\sources{两轮专家、来源与处理不同，分轮解释。MAE 对照为原 MuQ 的标尺校准版本，单位为 0--1。}
+\end{frame}
+
+\begin{frame}[t]{延伸应用：用评测器验收音乐编辑}
+\planlabel
+\begin{block}{一个修改请求}
+将第 5--8 小节的钢琴伴奏降低一些，主旋律、鼓组和其他小节保持不变。
+\end{block}
+\vspace{0.5em}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.31\textwidth}
+\begin{block}{遵从}
+钢琴伴奏是否按要求变轻？
+\end{block}
+\end{column}
+\begin{column}{0.31\textwidth}
+\begin{colorblock}[black]{sinteflightgreen}{保留}
+其他声部和其他小节是否保持？
+\end{colorblock}
+\end{column}
+\begin{column}{0.31\textwidth}
+\begin{block}{质量}
+结果是否自然，有无断裂或失真？
+\end{block}
+\end{column}
+\end{columns}
+\takeaway{对照\textbf{原曲＋修改版＋请求}，判断是否改对、是否误改。}
+\sources{相关工作：\paperlink{https://arxiv.org/abs/2508.11966}{AuditEval}\quad
+\paperlink{https://arxiv.org/abs/2512.14629}{MuseCPEval, ISMIR 2026}。}
+\end{frame}
+
+\begin{frame}[t]{可控编辑：先检验选择收益，再引导训练}
+\planlabel
+\begin{itemize}
+\item \textbf{训练编辑验证器：}利用已有变化与合规标签，学习判断修改是否完成、保护内容是否保留。
+\item \textbf{检验候选选优：}同一请求生成多个结果，比较不同评测器选中版的任务完成度与人工偏好。
+\item \textbf{研究训练反馈：}将验证结果作为奖励，检查是否同时改善遵从与保留。
+\end{itemize}
+\takeaway{共同标准：自动评价提高时，任务完成度和人工判断也应改善。}
+\sources{已有数据：8,328 道变化／关系问答、5,040 项音频合规判断。编辑验证器与编辑模型优化均为后续研究。}
+\end{frame}
+
+\begin{frame}[t]{核心目标：让评测器帮助人选对音乐}
+\begin{block}{已有进展}
+发现可解释的评分反应与具体选优错配；特征层人评校准在基本音质排序上获得内部改善。
+\end{block}
+\vspace{0.5em}
+\begin{enumerate}
+\item \textbf{测准变化：}同曲内容与制作条件变化，模型能否跟随人的判断？
+\item \textbf{改善排序：}少量人评校准，能否迁移到新的音乐来源？
+\item \textbf{验证用途：}分数改善，能否转化为版本选择和编辑验收的收益？
+\end{enumerate}
+\end{frame}
+
+\appendix
+\section{补充材料}
+
+\begin{frame}[t]{补充：校准结果的统计口径}
+\begin{itemize}
+\item \textbf{主要指标：}MED 按歌曲等权；ODAQ 先对 trial 汇总，再按来源族等权，计算组内 Spearman 相关性。
+\item \textbf{留出方式：}外层 5 折评估，内层 3 折选参；同源版本、窗口与配对始终同折。
+\item \textbf{主要比较：}F-joint 对原 MuQ MI，MED、ODAQ 分别判断。
+\item \textbf{区间：}固定外层留出预测，按来源配对重采样 4,000 次；两项主要比较使用 97.5\% 差值区间。
+\item \textbf{成功标准：}$\Delta\rho\geq0.05$，且对应区间下界大于 0。
+\end{itemize}
+\sources{ODAQ 为参考条件下的基本音质人评，模型进行无参考预测；MED 为恢复整理版 MP3。预训练重叠和新听者泛化仍待确认。}
+\end{frame}
+
+\begin{frame}[t]{补充：校准的收益与取舍}
+\small
+\begin{tabularx}{\textwidth}{@{}Ycc@{}}
+\toprule
+原 MuQ 对照 $\rightarrow$ F-joint & MED & ODAQ \\
+\midrule
+来源等权排序相关性 $\rho$ & $0.101\rightarrow0.343$ & $0.286\rightarrow0.621$ \\
+归一化数值误差 MAE & $0.114\rightarrow0.134$ & $0.182\rightarrow0.174$ \\
+明确偏好对的原始逆序数 & $113/296\rightarrow109/296$ & $105/273\rightarrow63/273$ \\
+\bottomrule
+\end{tabularx}
+\vspace{0.7em}
+\normalsize
+\begin{itemize}
+\item MED 排序相关性提高，同时数值误差增大。
+\item ODAQ 达到主要排序标准；MAE 的差值区间仍跨零。
+\item 相关性按来源等权，逆序数为原始计数，二者加权口径不同。
+\end{itemize}
+\sources{MAE 对照为标尺校准后的原 MuQ；未统一分值单位的原始模型不直接比较 MAE。}
+\end{frame}
+
+\begin{frame}[t]{参考工作：评测器、审计与校准}
+\small
+\begin{itemize}
+\item \paperlink{https://arxiv.org/abs/2505.10793}{SongEval: A Benchmark Dataset for Song Aesthetics Evaluation}，2025。
+\item \paperlink{https://arxiv.org/abs/2502.05139}{Meta Audiobox Aesthetics}，2025。
+\item \paperlink{https://arxiv.org/abs/2603.22677}{MuQ-Eval}，2026。
+\item \paperlink{https://arxiv.org/abs/2607.13903}{Genre Bias or Aesthetic Perception?}，ISMIR 2026。
+\item \paperlink{https://arxiv.org/abs/2609.36979}{Louder, Longer, Livelier}，2026。
+\item \paperlink{https://arxiv.org/abs/2603.00610}{CMI-RewardBench}，ICML 2026。
+\item \paperlink{https://arxiv.org/abs/2606.17006}{TuneJury}，2026。
+\end{itemize}
+\end{frame}
+
+\begin{frame}[t]{参考工作：人评数据与编辑评价}
+\small
+\begin{itemize}
+\item \paperlink{https://arxiv.org/abs/2401.00197}{ODAQ: Open Dataset of Audio Quality}，ICASSP 2024。
+\item \paperlink{https://github.com/rd-conx/med-web}{Mix Evaluation Dataset（MED）}，混音人评数据。
+\item \paperlink{https://arxiv.org/abs/2508.11966}{AuditEval / AuditScore}，2025。
+\item \paperlink{https://arxiv.org/abs/2509.16975}{Interpretable Audio Editing Evaluation}，2025／2026。
+\item \paperlink{https://arxiv.org/abs/2512.14629}{MuseCPEval}，ISMIR 2026。
+\item \paperlink{https://arxiv.org/abs/2509.23909}{EditScore}，ICLR 2026。
+\item \paperlink{https://arxiv.org/abs/2610.03589}{Rubric-Based Optimization for Text-to-Music Generation}，2026。
+\end{itemize}
+\end{frame}
+
+\end{document}

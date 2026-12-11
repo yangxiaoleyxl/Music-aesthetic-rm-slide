@@ -1,0 +1,25 @@
+# macOS & editor clutter
+.DS_Store
+*~
+
+# Local-only build outputs, archive zips, and source GIMP files
+output/
+assets/*.xcf
+LOCAL_RESULTS_zh.md
+
+# LaTeX intermediate files
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.nav
+*.out
+*.run.xml
+*.snm
+*.synctex.gz
+*.toc
+*.vrb
+*.xdv
